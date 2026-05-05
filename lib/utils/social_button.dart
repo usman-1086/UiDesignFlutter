@@ -1,0 +1,32 @@
+import 'package:flutter/material.dart';
+
+class SocialButton extends StatelessWidget {
+  const SocialButton({
+    super.key,
+    required this.screenHeight,
+    required this.screenWidth, required this.imagePath,
+  });
+
+  final double screenHeight;
+  final double screenWidth;
+  final String imagePath;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: screenHeight ,
+      width: screenWidth,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Center(
+        child: Image.asset(
+          imagePath,
+          width: 24,
+          height: 24,
+        ),
+      ),
+    );
+  }
+}
