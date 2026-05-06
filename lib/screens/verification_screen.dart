@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:ui_design/bottom_nav_bar.dart';
 import 'package:ui_design/utils/app_background.dart';
 
-import 'home_screen.dart';
 
 class VerificationScreen extends StatefulWidget {
   const VerificationScreen({super.key});
@@ -186,7 +186,7 @@ void showVerificationSuccessDialog(BuildContext context) {
 
           Navigator.pushReplacement(
             context,
-            MaterialPageRoute(builder: (context) => const HomeScreen()),
+            MaterialPageRoute(builder: (context) => const MyBottomNavBar()),
           );
 
         }

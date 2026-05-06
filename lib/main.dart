@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ui_design/bottom_nav_bar.dart';
 import 'package:ui_design/screens/onboarding_screen.dart';
 import 'package:ui_design/screens/splash_screen.dart';
 
@@ -18,7 +19,7 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: .fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: const SplashScreen(),
+      home: const MyBottomNavBar(),
     );
   }
 }

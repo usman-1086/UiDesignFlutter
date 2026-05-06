@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:ui_design/screens/home_screen.dart';
-import 'package:ui_design/screens/signin_screen.dart';
+import 'package:ui_design/bottom_nav_bar.dart';
 import 'package:ui_design/screens/signup_screen.dart';
 import 'package:ui_design/utils/app_background.dart';
 import 'package:ui_design/utils/my_textfield.dart';
@@ -124,7 +123,7 @@ class _SigninScreenState extends State<SigninScreen> {
                   MyButton(title : "sign in" ,screenHeight: screenHeight * 0.04, onTap: () {
                     Navigator.pushReplacement(
                       context,
-                      MaterialPageRoute(builder: (context) => const HomeScreen()),
+                      MaterialPageRoute(builder: (context) => const MyBottomNavBar()),
                     );
                   },),
 
