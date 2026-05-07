@@ -152,11 +152,9 @@ class TaskCard extends StatelessWidget {
 
             Row(
               children: [
-
                 isComplete
                     ? Icon(Icons.check_circle,color: Colors.green,)
                     : SizedBox.shrink(),
-
                 SizedBox(
                   width: screenWidth * 0.03,
                 ),

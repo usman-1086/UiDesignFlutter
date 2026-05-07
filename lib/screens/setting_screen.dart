@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ui_design/screens/signin_screen.dart';
-import 'package:ui_design/screens/signup_screen.dart';
 import 'package:ui_design/utils/app_background.dart';
-import 'package:ui_design/utils/my_button.dart';
 
 class SettingScreen extends StatefulWidget {
   const SettingScreen({super.key});

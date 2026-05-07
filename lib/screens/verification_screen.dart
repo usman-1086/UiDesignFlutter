@@ -42,7 +42,6 @@ class _VerificationScreenState extends State<VerificationScreen> {
                 children: [
                   SizedBox(height: screenHeight * 0.08),
 
-                  // 1. Title "Verify account"
                   const Text(
                     "Verify account",
                     style: TextStyle(
@@ -54,7 +53,6 @@ class _VerificationScreenState extends State<VerificationScreen> {
 
                   SizedBox(height: screenHeight * 0.05),
 
-                  // 2. White Card Container with border and shadow effect
                   Container(
                     width: double.infinity,
                     padding: EdgeInsets.symmetric(
@@ -62,7 +60,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                       vertical: screenHeight * 0.05,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.15), // Glassmorphism effect jaisa background
+                      color: Colors.white.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(24),
                       boxShadow: [
                         BoxShadow(
@@ -74,7 +72,6 @@ class _VerificationScreenState extends State<VerificationScreen> {
                     ),
                     child: Column(
                       children: [
-                        // App Name "DO IT"
                         const Text(
                           "DO IT",
                           style: TextStyle(
@@ -87,7 +84,6 @@ class _VerificationScreenState extends State<VerificationScreen> {
 
                         SizedBox(height: screenHeight * 0.04),
 
-                        // Description Text
                         const Text(
                           "By verifying your account, you data will be secured and be default you are accepting our terms and policies",
                           textAlign: TextAlign.center,
@@ -101,7 +97,6 @@ class _VerificationScreenState extends State<VerificationScreen> {
 
                         SizedBox(height: screenHeight * 0.05),
 
-                        // 3. Verification Code Text Field
                         TextField(
                           controller: _verificationController,
                           style: const TextStyle(color: Colors.black),
@@ -131,13 +126,12 @@ class _VerificationScreenState extends State<VerificationScreen> {
 
                         SizedBox(height: screenHeight * 0.03),
 
-                        // 4. Verify Button
                         SizedBox(
                           width: double.infinity,
                           height: screenHeight * 0.065,
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF00A2E8), // Image ka light blue color
+                              backgroundColor: const Color(0xFF00A2E8),
                               elevation: 4,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
