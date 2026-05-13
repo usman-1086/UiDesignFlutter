@@ -1,6 +1,9 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:ui_design/screens/task_detail_screen.dart';
 import 'package:ui_design/utils/app_background.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -10,8 +13,43 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+
+  final user = FirebaseAuth.instance.currentUser;
+
   late double screenHeight = MediaQuery.sizeOf(context).height;
   late double screenWidth = MediaQuery.sizeOf(context).width;
+
+  Stream<QuerySnapshot> incompleteTasksStream() {
+
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      return const Stream.empty();
+    }
+
+    return FirebaseFirestore.instance
+        .collection("users")
+        .doc(user.uid)
+        .collection("tasks")
+        .where("isCompleted", isEqualTo: false)
+        .snapshots();
+  }
+
+  Stream<QuerySnapshot> completedTasksStream() {
+
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      return const Stream.empty();
+    }
+
+    return FirebaseFirestore.instance
+        .collection("users")
+        .doc(user.uid)
+        .collection("tasks")
+        .where("isCompleted", isEqualTo: true)
+        .snapshots();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,25 +106,59 @@ class _HomeScreenState extends State<HomeScreen> {
               SizedBox(
                 height: screenHeight * 0.02,
               ),
-          
-          
-              TaskCard(screenHeight: screenHeight, screenWidth: screenWidth, isComplete: false,),
-          
-              SizedBox(
-                height: screenHeight * 0.02,
+
+
+              StreamBuilder<QuerySnapshot>(
+                stream: incompleteTasksStream(),
+                builder: (context, snapshot) {
+
+                  if (!snapshot.hasData) {
+                    return const CircularProgressIndicator();
+                  }
+
+                  final tasks = snapshot.data!.docs;
+
+                  if (tasks.isEmpty) {
+                    return const Text(
+                      "No Incomplete Tasks",
+                      style: TextStyle(color: Colors.white),
+                    );
+                  }
+
+                  return Column(
+                    children: tasks.map((doc) {
+
+                      final data = doc.data() as Map<String, dynamic>;
+
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => TaskDetailScreen(
+                                  taskData: data,
+                                ),
+                              ),
+                            );
+                          },
+                          child: TaskCard(
+                            screenHeight: screenHeight,
+                            screenWidth: screenWidth,
+                            isComplete: data["isCompleted"],
+                            title: data["title"],
+                            description: data["description"],
+                          ),
+                        )
+                      );
+                    }).toList(),
+                  );
+                },
               ),
-          
-              TaskCard(screenHeight: screenHeight, screenWidth: screenWidth, isComplete: false,),
-          
-              SizedBox(
-                height: screenHeight * 0.02,
-              ),
-          
-              TaskCard(screenHeight: screenHeight, screenWidth: screenWidth, isComplete: false,),
-          
-              SizedBox(
-                height: screenHeight * 0.02,
-              ),
+
+
+
           
               Text("Complete Tasks",style: TextStyle(
                   color: Colors.white,
@@ -98,22 +170,55 @@ class _HomeScreenState extends State<HomeScreen> {
                 height: screenHeight * 0.02,
               ),
 
-              TaskCard(screenHeight: screenHeight, screenWidth: screenWidth, isComplete: true,),
-          
-          
-              SizedBox(
-                height: screenHeight * 0.02,
-              ),
-          
-          
-              TaskCard(screenHeight: screenHeight, screenWidth: screenWidth, isComplete: true,),
-          
-          
-              SizedBox(
-                height: screenHeight * 0.02,
-              ),
+              StreamBuilder<QuerySnapshot>(
+                stream: completedTasksStream(),
+                builder: (context, snapshot) {
 
-              TaskCard(screenHeight: screenHeight, screenWidth: screenWidth, isComplete: true,),
+                  if (!snapshot.hasData) {
+                    return const CircularProgressIndicator();
+                  }
+
+                  final tasks = snapshot.data!.docs;
+
+                  if (tasks.isEmpty) {
+                    return const Text(
+                      "No Completed Tasks",
+                      style: TextStyle(color: Colors.white),
+                    );
+                  }
+
+                  return Column(
+                    children: tasks.map((doc) {
+
+                      final data = doc.data() as Map<String, dynamic>;
+
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => TaskDetailScreen(
+                                  taskData: data,
+                                ),
+                              ),
+                            );
+                          },
+                          child: TaskCard(
+                            screenHeight: screenHeight,
+                            screenWidth: screenWidth,
+                            isComplete: data["isCompleted"],
+                            title: data["title"],
+                            description: data["description"],
+                          ),
+                        )
+                      );
+                    }).toList(),
+                  );
+                },
+              )
+
 
             ],
           ),
@@ -124,75 +229,104 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class TaskCard extends StatelessWidget {
+
   const TaskCard({
     super.key,
     required this.screenHeight,
-    required this.screenWidth, required this.isComplete,
+    required this.screenWidth,
+    required this.isComplete,
+    required this.title,
+    required this.description,
   });
 
   final double screenHeight;
   final double screenWidth;
   final bool isComplete;
 
+  final String title;
+  final String description;
+
   @override
   Widget build(BuildContext context) {
+
     return Container(
-      height: screenHeight * 0.07,
-      width: double.infinity,
+
+      padding: const EdgeInsets.all(16),
+
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(6)
+        borderRadius: BorderRadius.circular(16),
       ),
-      child: Padding(
-        padding:  EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
 
-            Row(
-              children: [
-                isComplete
-                    ? Icon(Icons.check_circle,color: Colors.green,)
-                    : SizedBox.shrink(),
-                SizedBox(
-                  width: screenWidth * 0.03,
-                ),
+      child: Column(
 
-                Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text("Client Meeting",style:TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 18
-                    ),),
-                    Text("Tomorrow | 10:30 pm",style: TextStyle(
-                        fontSize: 12
-                    ),)
-                  ],
-                ),
+        crossAxisAlignment:
+        CrossAxisAlignment.start,
 
+        children: [
 
-              ],
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
             ),
+          ),
 
-            Icon(Icons.arrow_forward,color: Colors.blue,)
+          SizedBox(
+            height: screenHeight * 0.01,
+          ),
 
-          ],
-        ),
+          Text(
+            description,
+            style: TextStyle(
+              color: Colors.grey.shade700,
+            ),
+          ),
+
+          SizedBox(
+            height: screenHeight * 0.02,
+          ),
+
+          Row(
+            children: [
+
+              Icon(
+                isComplete
+                    ? Icons.check_circle
+                    : Icons.pending,
+                color: isComplete
+                    ? Colors.green
+                    : Colors.orange,
+              ),
+
+              SizedBox(
+                width: screenWidth * 0.02,
+              ),
+
+              Text(
+                isComplete
+                    ? "Completed"
+                    : "Pending",
+              ),
+
+            ],
+          ),
+        ],
       ),
     );
   }
 }
 
 class HeaderSection extends StatelessWidget {
-  const HeaderSection({
+  HeaderSection({
     super.key,
     required this.screenWidth,
   });
 
   final double screenWidth;
+
+  final user = FirebaseAuth.instance.currentUser;
 
   @override
   Widget build(BuildContext context) {
@@ -202,28 +336,33 @@ class HeaderSection extends StatelessWidget {
         Expanded(
           child: Row(
             children: [
-              const CircleAvatar(
+              CircleAvatar(
                 radius: 26,
-                backgroundColor: Colors.white24,
-                child: Icon(Iconsax.user, size: 24, color: Colors.white),
+                backgroundImage: user?.photoURL != null
+                    ? NetworkImage(user!.photoURL!)
+                    : null,
+                child: user?.photoURL == null
+                    ? const Icon(Icons.person)
+                    : null,
               ),
-
               SizedBox(width: screenWidth * 0.03),
 
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    "Usman Ahmad",
-                    style: TextStyle(
+                  Text(
+                    user?.displayName ?? "User",
+                    style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
                     ),
                   ),
+
                   SizedBox(height: screenWidth * 0.008),
+
                   Text(
-                    "usmanahmad@gmail.com",
+                    user?.email ?? "",
                     style: TextStyle(
                       color: Colors.white.withAlpha(150),
                       fontSize: 12,
@@ -270,7 +409,6 @@ class HeaderSection extends StatelessWidget {
     );
   }
 }
-
 
 class GroupTaskCard extends StatelessWidget {
   const GroupTaskCard({

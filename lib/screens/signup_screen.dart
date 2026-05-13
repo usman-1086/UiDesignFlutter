@@ -1,4 +1,7 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:ui_design/bottom_nav_bar.dart';
 import 'package:ui_design/screens/signin_screen.dart';
 import 'package:ui_design/screens/verification_screen.dart';
 import 'package:ui_design/utils/app_background.dart';
@@ -20,9 +23,53 @@ class _SignupScreenState extends State<SignupScreen> {
   late double screenWidth = MediaQuery.sizeOf(context).width;
 
 
+
+
   final fullNameController = TextEditingController();
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
+
+  final _auth = FirebaseAuth.instance;
+
+  Future<User?> signInWithGoogle() async {
+
+    try {
+
+      final GoogleSignIn googleSignIn = GoogleSignIn();
+
+      final GoogleSignInAccount? googleUser =
+      await googleSignIn.signIn();
+
+      if (googleUser == null) {
+        throw Exception("Google Sign-In aborted by user");
+      }
+
+      final GoogleSignInAuthentication googleAuth =
+      await googleUser.authentication;
+
+      final AuthCredential credential =
+      GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+
+      final UserCredential userCredential =
+      await FirebaseAuth.instance
+          .signInWithCredential(credential);
+
+      return userCredential.user;
+
+    } on FirebaseAuthException catch (e) {
+
+      throw Exception(e.message);
+
+    } catch (e) {
+
+      throw Exception(e.toString());
+
+    }
+
+  }
 
 
   @override
@@ -117,8 +164,28 @@ class _SignupScreenState extends State<SignupScreen> {
                     height: screenHeight * 0.03,
                   ),
 
-                  MyButton(title : "sign up" ,screenHeight: screenHeight * 0.04, onTap: () {
-                    showSuccessDialog(context);
+                  MyButton(title : "sign up" ,screenHeight: screenHeight * 0.04, onTap: () async {
+                    try {
+                      UserCredential userCredential = await _auth.createUserWithEmailAndPassword(
+                          email: emailController.text.trim(),
+                          password: passwordController.text.trim()
+                      );
+
+                      await userCredential.user!.updateDisplayName(
+                        fullNameController.text.trim(),
+                      );
+
+
+                      await userCredential.user!.sendEmailVerification();
+
+                      if (mounted) {
+                        showSuccessDialog(context, emailController.text.trim(), fullNameController.text.trim());
+                      }
+                    } catch (e) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
+                      );
+                    }
                   },),
 
                   SizedBox(
@@ -161,6 +228,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
 
                       SocialButton(
+                          onTap: (){},
                           imagePath : "assets/images/apple.png" ,
                           screenHeight: screenHeight * 0.06,
                           screenWidth: screenWidth*0.12
@@ -172,6 +240,10 @@ class _SignupScreenState extends State<SignupScreen> {
 
 
                       SocialButton(
+                          onTap: () async {
+                            await signInWithGoogle();
+                            Navigator.pushReplacement(context, MaterialPageRoute(builder: (context)=> MyBottomNavBar()));
+                          },
                           imagePath : "assets/images/google.png" ,
                           screenHeight: screenHeight * 0.06,
                           screenWidth: screenWidth*0.12
@@ -191,7 +263,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
 
 
-void showSuccessDialog(BuildContext context) {
+void showSuccessDialog(BuildContext context, String email, String fullName) {
   showDialog(
     context: context,
     barrierDismissible: false,
@@ -201,7 +273,7 @@ void showSuccessDialog(BuildContext context) {
           Navigator.of(context).pop();
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => const VerificationScreen()),
+            MaterialPageRoute(builder: (context) =>  VerificationScreen(email: email, fullName: fullName,)),
           );
 
         }

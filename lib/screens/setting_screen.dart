@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:ui_design/screens/signin_screen.dart';
 import 'package:ui_design/utils/app_background.dart';
@@ -76,8 +77,9 @@ class _SettingScreenState extends State<SettingScreen> {
 
 
             GestureDetector(
-              onTap: (){
-               Navigator.pushReplacement(context, MaterialPageRoute(builder: (context)=> SigninScreen()));
+              onTap: () async {
+                await FirebaseAuth.instance.signOut();
+                Navigator.pushReplacement(context, MaterialPageRoute(builder: (context)=> SigninScreen()));
               },
               child: Center(
                 child: Container(

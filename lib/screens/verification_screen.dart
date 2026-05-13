@@ -1,23 +1,59 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:ui_design/bottom_nav_bar.dart';
 import 'package:ui_design/utils/app_background.dart';
 
 
 class VerificationScreen extends StatefulWidget {
-  const VerificationScreen({super.key});
+
+  final String email;
+  final String fullName;
+
+  const VerificationScreen({super.key, required this.email, required this.fullName});
 
   @override
   State<VerificationScreen> createState() => _VerificationScreenState();
 }
 
 class _VerificationScreenState extends State<VerificationScreen> {
-  final TextEditingController _verificationController = TextEditingController();
+  // final TextEditingController _verificationController = TextEditingController();
 
-  @override
-  void dispose() {
-    _verificationController.dispose();
-    super.dispose();
+  final _auth = FirebaseAuth.instance;
+  final _firestore = FirebaseFirestore.instance;
+
+  Future<void> checkVerification() async {
+    User? user = _auth.currentUser;
+
+    await user?.reload();
+    user = _auth.currentUser;
+
+    if (user != null && user.emailVerified) {
+      await _firestore.collection('users').doc(user.uid).set({
+        'uid': user.uid,
+        'fullName': widget.fullName,
+        'email': widget.email,
+        'createdAt': DateTime.now(),
+      });
+
+      if (mounted) {
+        showVerificationSuccessDialog(context, widget.email);
+      }
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Please check your inbox or spam folder and click on the verification link and after that click on this verify button "),
+          backgroundColor: Colors.orange,
+        ),
+      );
+    }
   }
+
+  // @override
+  // void dispose() {
+  //   _verificationController.dispose();
+  //   super.dispose();
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -97,32 +133,32 @@ class _VerificationScreenState extends State<VerificationScreen> {
 
                         SizedBox(height: screenHeight * 0.05),
 
-                        TextField(
-                          controller: _verificationController,
-                          style: const TextStyle(color: Colors.black),
-                          decoration: InputDecoration(
-                            hintText: "Verification code",
-                            hintStyle: TextStyle(color: Colors.grey.shade500),
-                            filled: true,
-                            fillColor: Colors.white,
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: screenWidth * 0.05,
-                              vertical: screenHeight * 0.02,
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none,
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none,
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(color: Colors.blue, width: 2),
-                            ),
-                          ),
-                        ),
+                        // TextField(
+                        //   controller: _verificationController,
+                        //   style: const TextStyle(color: Colors.black),
+                        //   decoration: InputDecoration(
+                        //     hintText: "Verification code",
+                        //     hintStyle: TextStyle(color: Colors.grey.shade500),
+                        //     filled: true,
+                        //     fillColor: Colors.white,
+                        //     contentPadding: EdgeInsets.symmetric(
+                        //       horizontal: screenWidth * 0.05,
+                        //       vertical: screenHeight * 0.02,
+                        //     ),
+                        //     border: OutlineInputBorder(
+                        //       borderRadius: BorderRadius.circular(12),
+                        //       borderSide: BorderSide.none,
+                        //     ),
+                        //     enabledBorder: OutlineInputBorder(
+                        //       borderRadius: BorderRadius.circular(12),
+                        //       borderSide: BorderSide.none,
+                        //     ),
+                        //     focusedBorder: OutlineInputBorder(
+                        //       borderRadius: BorderRadius.circular(12),
+                        //       borderSide: const BorderSide(color: Colors.blue, width: 2),
+                        //     ),
+                        //   ),
+                        // ),
 
                         SizedBox(height: screenHeight * 0.03),
 
@@ -138,7 +174,10 @@ class _VerificationScreenState extends State<VerificationScreen> {
                               ),
                             ),
                             onPressed: () {
-                              showVerificationSuccessDialog(context);
+
+                              checkVerification();
+
+                              showVerificationSuccessDialog(context,widget.email);
                             },
                             child: const Text(
                               "Verify",
@@ -169,20 +208,19 @@ class _VerificationScreenState extends State<VerificationScreen> {
 
 
 
-void showVerificationSuccessDialog(BuildContext context) {
+void showVerificationSuccessDialog(BuildContext context, String email) {
   showDialog(
     context: context,
     barrierDismissible: false,
     builder: (BuildContext context) {
-      Future.delayed(const Duration(seconds: 5), () {
+      Future.delayed(const Duration(seconds: 3), () {
         if (Navigator.of(context).canPop()) {
           Navigator.of(context).pop();
-
-          Navigator.pushReplacement(
+          Navigator.pushAndRemoveUntil(
             context,
             MaterialPageRoute(builder: (context) => const MyBottomNavBar()),
+                (route) => false,
           );
-
         }
       });
 
@@ -210,10 +248,10 @@ void showVerificationSuccessDialog(BuildContext context) {
               ),
               const SizedBox(height: 24),
 
-              const Text(
-                'example2023@gmail.com is\nverified',
+              Text(
+                '$email is\nverified',
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,

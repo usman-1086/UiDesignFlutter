@@ -111,7 +111,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                      Text(
-                      "Set task for ${formattedDate}",
+                      "Set task for $formattedDate",
                       style: TextStyle(
                         color: Colors.black,
                         fontSize: 16,

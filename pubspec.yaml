@@ -37,6 +37,11 @@ dependencies:
   iconsax:
   table_calendar:
   intl:
+  firebase_core:
+  firebase_auth:
+  cloud_firestore:
+  google_sign_in: ^6.2.1
+
 
 dev_dependencies:
   flutter_test:
